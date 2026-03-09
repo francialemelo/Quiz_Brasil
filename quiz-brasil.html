@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Brasil 🇧🇷 — Global Village ATU 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #009c3b;
+    --yellow: #FFDF00;
+    --blue: #002776;
+    --white: #ffffff;
+    --dark: #0a0a0a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--green);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* Animated background diamonds */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      repeating-linear-gradient(45deg, rgba(255,223,0,0.06) 0px, rgba(255,223,0,0.06) 2px, transparent 2px, transparent 40px),
+      repeating-linear-gradient(-45deg, rgba(0,39,118,0.06) 0px, rgba(0,39,118,0.06) 2px, transparent 2px, transparent 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: dropIn 0.6s ease both;
+  }
+
+  .flag-stripe {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .flag-stripe span { flex: 1; }
+  .flag-stripe span:nth-child(1) { background: var(--green); }
+  .flag-stripe span:nth-child(2) { background: var(--yellow); }
+  .flag-stripe span:nth-child(3) { background: var(--blue); }
+  .flag-stripe span:nth-child(4) { background: var(--white); }
+  .flag-stripe span:nth-child(5) { background: var(--blue); }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    color: var(--yellow);
+    letter-spacing: 4px;
+    text-shadow: 4px 4px 0 var(--blue), 6px 6px 0 rgba(0,0,0,0.3);
+    line-height: 1;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.25);
+    border-radius: 50px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    animation: dropIn 0.6s 0.1s ease both;
+  }
+  .score-bar .score { color: var(--yellow); font-weight: 900; font-size: 1.1rem; }
+  .score-bar .progress { color: rgba(255,255,255,0.7); font-size: 0.9rem; font-weight: 600; }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    animation: dropIn 0.6s 0.15s ease both;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--yellow);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px rgba(255,223,0,0.6);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 4px var(--yellow);
+    animation: dropIn 0.5s 0.2s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--green), var(--yellow), var(--blue));
+  }
+
+  .category-badge {
+    display: inline-block;
+    background: var(--blue);
+    color: var(--yellow);
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: #f4f4f4;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    padding: 14px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--green);
+    background: #e8f7ee;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,156,59,0.2);
+  }
+
+  .option-btn.correct {
+    background: #d4f7e0;
+    border-color: var(--green);
+    color: #006b28;
+    animation: pulse 0.3s ease;
+  }
+
+  .option-btn.wrong {
+    background: #fde8e8;
+    border-color: #e53e3e;
+    color: #9b2c2c;
+    animation: shake 0.3s ease;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb { background: #d4f7e0; color: #006b28; }
+  .feedback.wrong-fb { background: #fde8e8; color: #9b2c2c; }
+  .feedback .icon { font-size: 1.4rem; }
+
+  /* NEXT BTN */
+  .next-btn {
+    margin-top: 20px;
+    width: 100%;
+    background: var(--blue);
+    color: var(--yellow);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #003099; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,39,118,0.4); }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    display: none;
+    animation: dropIn 0.5s ease both;
+  }
+  .results.show { display: block; }
+  .results .trophy { font-size: 5rem; margin-bottom: 10px; }
+  .results h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--blue);
+    letter-spacing: 3px;
+  }
+  .results .final-score {
+    background: rgba(0,0,0,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px 0;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .results .final-score span { font-size: 3rem; color: var(--yellow); display: block; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+  .results .message { color: rgba(255,255,255,0.9); font-size: 1rem; font-weight: 600; margin-bottom: 24px; }
+
+  .restart-btn {
+    background: var(--yellow);
+    color: var(--blue);
+    border: none;
+    border-radius: 14px;
+    padding: 16px 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(255,223,0,0.4);
+  }
+  .restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255,223,0,0.5); }
+
+  /* ANIMATIONS */
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* QUIZ SECTION */
+  #quiz-section { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="flag-stripe"><span></span><span></span><span></span><span></span><span></span></div>
+    <h1>Quiz Brasil 🇧🇷</h1>
+    <p>Global Village · ATU 2026 · Get 3/5 right and win a BIS 🍫</p>
+  </div>
+
+  <div id="quiz-section">
+    <div class="score-bar">
+      <span class="score">⭐ Score: <span id="score-display">0</span></span>
+      <span class="progress">Question <span id="q-num">1</span> of <span id="q-total">10</span></span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="card">
+      <span class="category-badge" id="category-badge">Category</span>
+      <p class="question-text" id="question-text">Loading...</p>
+      <div class="options" id="options-grid"></div>
+      <div class="feedback" id="feedback">
+        <span class="icon" id="fb-icon"></span>
+        <span id="fb-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <div class="results card" id="results-section">
+    <div class="trophy" id="trophy-emoji">🏆</div>
+    <h2 id="result-title">Result!</h2>
+    <div class="final-score">
+      You got <span id="final-score-display">0/10</span>
+    </div>
+    <p class="message" id="result-message"></p>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // FOOTBALL
+  { category: "⚽ Football", question: "How many times has Brazil won the FIFA World Cup?", options: ["3", "4", "5", "6"], answer: 2, fact: "Brazil are 5-time champions! 1958, 1962, 1970, 1994 and 2002." },
+  { category: "⚽ Football", question: "Which Brazilian player is known as 'The King of Football'?", options: ["Ronaldo", "Zico", "Pelé", "Romário"], answer: 2, fact: "Pelé scored over 1,000 goals in his career and is considered the greatest of all time!" },
+  { category: "⚽ Football", question: "What is the nickname of the Brazilian national football team?", options: ["Canarinho", "Verde-Amarela", "Os Guerreiros", "Seleção Ouro"], answer: 0, fact: "Canarinho (Little Canary) — because of their iconic yellow shirts!" },
+
+  // CULTURE
+  { category: "🎉 Culture", question: "What is the most famous dance from Brazil?", options: ["Tango", "Salsa", "Samba", "Forró"], answer: 2, fact: "Samba was born in Rio de Janeiro and is a UNESCO Intangible Cultural Heritage of Humanity!" },
+  { category: "🎉 Culture", question: "In which city does the world's biggest Carnival parade take place?", options: ["São Paulo", "Salvador", "Rio de Janeiro", "Recife"], answer: 2, fact: "The Rio de Janeiro Sambadrome attracts millions of visitors every year during Carnival!" },
+  { category: "🎉 Culture", question: "What is Brazil's most famous sweet treat?", options: ["Coxinha", "Brigadeiro", "Paçoca", "Beijinho"], answer: 1, fact: "Brigadeiro was created in the 1940s and is now famous worldwide!" },
+
+  // GEOGRAPHY
+  { category: "🗺️ Geography", question: "What is the capital city of Brazil?", options: ["São Paulo", "Rio de Janeiro", "Salvador", "Brasília"], answer: 3, fact: "Brasília was inaugurated in 1960 and is a UNESCO World Heritage Site!" },
+  { category: "🗺️ Geography", question: "What is the longest river in Brazil?", options: ["São Francisco", "Paraná", "Amazon", "Rio Negro"], answer: 2, fact: "The Amazon is the world's largest river by water volume, stretching over 7,000km!" },
+  { category: "🗺️ Geography", question: "How many states does Brazil have?", options: ["24", "26", "27", "28"], answer: 1, fact: "Brazil has 26 states plus the Federal District — 27 federal units in total." },
+
+  // NATURE
+  { category: "🌿 Nature", question: "What is the largest biome in Brazil?", options: ["Cerrado", "Atlantic Forest", "Pantanal", "Amazon Rainforest"], answer: 3, fact: "The Amazon covers over 4 million km² and holds 10% of all species on Earth!" },
+  { category: "🌿 Nature", question: "The Pantanal in Brazil is considered the world's largest...", options: ["Tropical rainforest", "Tropical wetland", "South American savanna", "Freshwater reserve"], answer: 1, fact: "The Pantanal is the world's largest tropical wetland, covering over 150,000 km²!" },
+
+  // LANGUAGE
+  { category: "🗣️ Language", question: "What language is spoken in Brazil?", options: ["Spanish", "Portuguese", "English", "Tupi"], answer: 1, fact: "Brazil is the only country in South America where Portuguese is the official language!" },
+  { category: "🗣️ Language", question: "How do you say 'thank you' in Brazilian Portuguese?", options: ["Gracias", "Merci", "Obrigado", "Danke"], answer: 2, fact: "Obrigado (male) or Obrigada (female) — very useful to know in Brazil!" },
+
+  // LANDMARKS
+  { category: "🏛️ Landmarks", question: "What is the most famous statue in Brazil?", options: ["Statue of Liberty", "Christ the Redeemer", "Statue of Tiradentes", "Monument of the Flags"], answer: 1, fact: "Christ the Redeemer in Rio de Janeiro is one of the 7 Wonders of the Modern World!" },
+  { category: "🏛️ Landmarks", question: "Iguaçu Falls sits on the border of Brazil and which other country?", options: ["Argentina", "Uruguay", "Paraguay", "Bolivia"], answer: 0, fact: "Iguaçu Falls has 275 waterfalls and is wider than Niagara Falls!" },
+];
+
+let currentQ = 0;
+let score = 0;
+let selectedQuestions = [];
+let answered = false;
+
+function shuffleArray(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+  selectedQuestions = shuffleArray(questions).slice(0, 5);
+  currentQ = 0;
+  score = 0;
+  document.getElementById('q-total').textContent = selectedQuestions.length;
+  document.getElementById('quiz-section').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('results-section').classList.remove('show');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = selectedQuestions[currentQ];
+  document.getElementById('category-badge').textContent = q.category;
+  document.getElementById('question-text').textContent = q.question;
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('progress-fill').style.width = ((currentQ / selectedQuestions.length) * 100) + '%';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').className = 'next-btn';
+}
+
+function selectAnswer(index, btn) {
+  if (answered) return;
+  answered = true;
+  const q = selectedQuestions[currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById('feedback');
+  if (index === q.answer) {
+    score++;
+    btn.classList.add('correct');
+    feedback.className = 'feedback correct-fb show';
+    document.getElementById('fb-icon').textContent = '🎉';
+    document.getElementById('fb-text').textContent = q.fact;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.answer].classList.add('correct');
+    feedback.className = 'feedback wrong-fb show';
+    document.getElementById('fb-icon').textContent = '❌';
+    document.getElementById('fb-text').textContent = `Correct answer: ${q.options[q.answer]}. ${q.fact}`;
+  }
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= selectedQuestions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const rs = document.getElementById('results-section');
+  rs.style.display = 'block';
+  rs.classList.add('show');
+
+  const pct = score / selectedQuestions.length;
+  document.getElementById('final-score-display').textContent = `${score}/${selectedQuestions.length}`;
+
+  let trophy, title, message;
+  if (pct === 1) { trophy = '🏆'; title = 'PERFECT!'; message = 'You are a Brazil expert! You win a BIS! 🍫🇧🇷'; }
+  else if (pct >= 0.6) { trophy = '🥇'; title = 'WELL DONE!'; message = 'You got 3 or more right — you win a BIS! 🍫🎉'; }
+  else { trophy = '📚'; title = 'SO CLOSE!'; message = 'Try again and get 3+ correct to win a BIS! 🍫😄'; }
+
+  document.getElementById('trophy-emoji').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = message;
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+// Start!
+startQuiz();
+</script>
+</body>
+</html>
